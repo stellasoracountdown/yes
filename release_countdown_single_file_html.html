@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stella Sora Countdown</title>
+  <style>
+    :root{
+      --bg:#0f1724;--card:#0b1220;--accent:#f472b6;--muted:#9ca3af;--glass:rgba(255,255,255,0.04);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(180deg,#120a1a 0%, #1a0d24 60%, #0b0813 100%);color:#fce7f3;padding:24px
+    }
+    .card{width:100%;max-width:820px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.05)}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:grid;place-items:center;font-weight:700;color:#0f0614}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+    .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+    .unit{background:var(--glass);padding:18px;border-radius:12px;text-align:center;backdrop-filter:blur(6px)}
+    .value{font-size:32px;font-weight:700}
+    .label{font-size:12px;color:var(--muted);margin-top:6px}
+
+    .meta{display:flex;gap:12px;align-items:center;margin-top:20px;flex-wrap:wrap}
+    .meta .muted{color:var(--muted);font-size:13px}
+
+    .controls{margin-top:20px;display:flex;gap:10px}
+    button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#fff;font-weight:600;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+
+    .small{font-size:13px;color:var(--muted)}
+    .settings{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+    input[type=datetime-local]{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:inherit}
+    select{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:inherit}
+    .right{margin-left:auto}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    @media (max-width:600px){.countdown{grid-template-columns:repeat(2,1fr)} }
+  </style>
+</head>
+<body>
+  <div class="card" role="application">
+    <header>
+      <div class="logo">SS</div>
+      <div>
+        <h1>Stella Sora Countdown</h1>
+        <p class="lead">Countdown to the release — default: Oct 19, 2025 19:00 (UTC-7)</p>
+      </div>
+      <div class="right small muted">Local time: <span id="localNow">--:--</span></div>
+    </header>
+
+    <div class="countdown" id="countdown">
+      <div class="unit"><div class="value" id="days">--</div><div class="label">Days</div></div>
+      <div class="unit"><div class="value" id="hours">--</div><div class="label">Hours</div></div>
+      <div class="unit"><div class="value" id="minutes">--</div><div class="label">Minutes</div></div>
+      <div class="unit"><div class="value" id="seconds">--</div><div class="label">Seconds</div></div>
+    </div>
+
+    <div class="meta">
+      <div class="muted">Target: <strong>Oct 19, 2025 — 19:00 (UTC-7)</strong></div>
+      <div class="muted">UTC: <strong id="targetUtc">—</strong></div>
+      <div class="muted">Local: <strong id="targetLocal">—</strong></div>
+    </div>
+  </div>
+
+  <script>
+    const target = new Date('2025-10-20T02:00:00Z'); // 19:00 UTC-7
+
+    const el = {
+      d:document.getElementById('days'),
+      h:document.getElementById('hours'),
+      m:document.getElementById('minutes'),
+      s:document.getElementById('seconds'),
+      now:document.getElementById('localNow'),
+      targetUtc:document.getElementById('targetUtc'),
+      targetLocal:document.getElementById('targetLocal')
+    };
+
+    function update(){
+      const now = new Date();
+      const diff = target - now;
+      if(diff <= 0){
+        el.d.textContent = '0'; el.h.textContent = '00'; el.m.textContent = '00'; el.s.textContent = '00'; return;
+      }
+      const s = Math.floor(diff / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      el.d.textContent = d;
+      el.h.textContent = h.toString().padStart(2, '0');
+      el.m.textContent = m.toString().padStart(2, '0');
+      el.s.textContent = sec.toString().padStart(2, '0');
+      el.now.textContent = now.toLocaleString();
+      el.targetUtc.textContent = target.toISOString().replace('T',' ').replace('Z',' UTC');
+      el.targetLocal.textContent = target.toLocaleString();
+    }
+
+    setInterval(update, 1000);
+    update();
+  </script>
+</body>
+</html>
